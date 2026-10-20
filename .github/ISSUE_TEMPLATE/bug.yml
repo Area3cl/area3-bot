@@ -1,0 +1,24 @@
+name: Bug
+description: Comportamiento incorrecto del bot
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: expected
+    attributes:
+      label: Esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproducción
+      description: Payload de Evolution (sin tokens), comando, o test que falla.
+    validations:
+      required: true

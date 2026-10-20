@@ -1,0 +1,12 @@
+---
+description: Flujo GitHub para cambios en este repo
+alwaysApply: true
+---
+
+# GitHub
+
+- Rama `main` es estable. Trabajo en `feature/<tema>` o `fix/<tema>`.
+- Un PR = una intención (slice, CI, docs). Completa `.github/PULL_REQUEST_TEMPLATE.md`.
+- CI (`.github/workflows/ci.yml`) debe pasar: `npm run typecheck` y `npm test`.
+- No hagas force-push a `main`. No subas `.env`, tokens de Evolution ni claves de Tailscale.
+- Issues con las plantillas de `.github/ISSUE_TEMPLATE/` (`[feat]` / `[bug]`).

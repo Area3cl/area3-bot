@@ -1,0 +1,27 @@
+---
+description: Convenciones TypeScript del gateway
+globs: "**/*.ts"
+alwaysApply: false
+---
+
+# TypeScript
+
+- ESM con extensiones `.ts` en imports (`import { x } from "./file.ts"`).
+- `import type` para tipos. No uses `any`.
+- Inyecta dependencias (`buildApp({ webhookSecret })`) en vez de leer `process.env` dentro de handlers.
+- Tests HTTP con `app.inject`, no con un servidor escuchando.
+- Un comportamiento por test; nombres en español de dominio (`clasifica eCommerce...`).
+
+```typescript
+// BAD
+app.post("/webhooks/evolution", async (req) => {
+  if (req.headers.secret !== process.env.WEBHOOK_SECRET) return;
+});
+
+// GOOD
+app.post("/webhooks/evolution", async (request, reply) => {
+  if (request.headers["x-webhook-secret"] !== options.webhookSecret) {
+    return reply.code(401).send({ ok: false, error: "unauthorized" });
+  }
+});
+```

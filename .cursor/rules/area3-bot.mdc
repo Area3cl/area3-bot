@@ -1,0 +1,22 @@
+---
+description: Contexto del asistente Area3 y límites del repo
+alwaysApply: true
+---
+
+# Area3 Bot
+
+Agencia: [area3.cl](https://area3.cl). Este repo es el gateway del asistente interno (WhatsApp vía Evolution API).
+
+## Arquitectura objetivo
+
+- VPS: Fastify + webhook Evolution.
+- PC local (RTX 3070): Ollama + Playwright. Aún no está cableado; no lo inventes como si existiera.
+- Red: Tailscale entre VPS y GPU. No hay código de red todavía.
+
+## Cómo trabajar
+
+- TypeScript estricto, ESM, tests en Vitest **antes** de código de producción.
+- Calificación de leads: reglas deterministas en `src/leads/qualify.ts` (barato, testeable). No llames APIs de pago en el slice actual.
+- Secretos solo en `.env`. Commits con `.env.example`.
+- Respuestas al lead en español de Chile, tono directo de agencia. Código e identificadores en inglés.
+- No amplíes a RPA, Tailscale o visión hasta que el webhook y los tests estén verdes.

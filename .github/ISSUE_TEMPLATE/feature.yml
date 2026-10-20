@@ -1,0 +1,31 @@
+name: Feature
+description: Nueva capacidad del bot o del gateway
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Qué no se puede hacer hoy.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Propuesta
+      description: Comportamiento esperado y cómo se prueba.
+    validations:
+      required: true
+  - type: dropdown
+    id: slice
+    attributes:
+      label: Capa
+      options:
+        - Gateway (Fastify / webhook)
+        - Calificación de leads
+        - Proveedor de IA (Ollama)
+        - RPA (Playwright)
+        - GitHub / Cursor
+    validations:
+      required: true
