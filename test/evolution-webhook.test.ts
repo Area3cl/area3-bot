@@ -81,4 +81,35 @@ describe("POST /webhooks/evolution", () => {
     expect(res.json()).toEqual({ ok: true, service: "area3-bot" });
     await app.close();
   });
+
+  it("envía la respuesta por el MessageSender y la lista en GET /leads", async () => {
+    const sent: Array<{ to: string; text: string }> = [];
+    const app = await buildApp({
+      webhookSecret: "test-secret",
+      sender: {
+        async sendText(to, text) {
+          sent.push({ to, text });
+        },
+      },
+    });
+
+    await app.inject({
+      method: "POST",
+      url: "/webhooks/evolution",
+      headers: { "x-webhook-secret": "test-secret" },
+      payload: sampleUpsert,
+    });
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.to).toBe("56911111111");
+    expect(sent[0]?.text).toMatch(/Camila/i);
+
+    const list = await app.inject({ method: "GET", url: "/leads" });
+    expect(list.statusCode).toBe(200);
+    const body = list.json() as { leads: Array<{ from: string; intent: string }> };
+    expect(body.leads).toHaveLength(1);
+    expect(body.leads[0]?.from).toBe("56911111111");
+    expect(body.leads[0]?.intent).toBe("web");
+    await app.close();
+  });
 });

@@ -4,6 +4,7 @@ export type IncomingLead = {
   from: string;
   text: string;
   name?: string;
+  history?: string[];
 };
 
 export type LeadQualification = {
@@ -11,4 +12,5 @@ export type LeadQualification = {
   score: number;
   reply: string;
   summary: string;
+  budgetClp?: number;
 };

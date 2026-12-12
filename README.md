@@ -5,8 +5,8 @@ Gateway del asistente de [Area3](https://area3.cl): recibe mensajes de WhatsApp 
 ## Arquitectura
 
 ```
-WhatsApp  →  Evolution API (VPS)  →  POST /webhooks/evolution  →  qualifyLead()  →  respuesta
-                                         Fastify / TypeScript
+WhatsApp → Evolution → POST /webhooks/evolution → qualifyLead() → sendText() → WhatsApp
+                                              ↘ GET /leads (memoria del proceso)
 ```
 
 Más adelante: Ollama (`minicpm-v` / `llama3.2`) y Playwright en el PC local (RTX 3070), unidos al VPS con Tailscale. Eso **no está implementado**.
@@ -16,6 +16,8 @@ Más adelante: Ollama (`minicpm-v` / `llama3.2`) y Playwright en el PC local (RT
 - Node 22+, TypeScript ESM, Fastify 5, Vitest
 - Auth del webhook: header `x-webhook-secret`
 - Intents: `web` | `ecommerce` | `ia` | `ops` | `unknown`
+- Conversación en memoria: historial por teléfono, presupuesto CLP, `GET /leads`
+- Envío: Evolution si hay `EVOLUTION_API_*`; si no, log en consola
 
 ## Setup
 
@@ -35,6 +37,8 @@ curl -s -X POST http://127.0.0.1:3000/webhooks/evolution \
   -H "content-type: application/json" \
   -H "x-webhook-secret: change-me" \
   -d "{\"event\":\"messages.upsert\",\"data\":{\"key\":{\"remoteJid\":\"56911111111@s.whatsapp.net\",\"fromMe\":false,\"id\":\"1\"},\"pushName\":\"Camila\",\"message\":{\"conversation\":\"Hola, necesito un sitio web corporativo\"}}}"
+
+curl -s http://127.0.0.1:3000/leads
 ```
 
 ## GitHub

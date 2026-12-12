@@ -40,6 +40,31 @@ function greet(name: string | undefined, body: string): string {
   return `Hola ${name}. ${body}`;
 }
 
+export function extractBudgetClp(text: string): number | undefined {
+  const mil = text.match(/(\d[\d.]*)\s*mil\b/i);
+  if (mil?.[1]) {
+    const n = Number(mil[1].replace(/\./g, ""));
+    if (Number.isFinite(n) && n > 0) {
+      return n * 1000;
+    }
+  }
+
+  const compact = text.replace(/[.\s]/g, "");
+  const digits = compact.match(/(\d{6,8})/);
+  if (digits?.[1]) {
+    const n = Number(digits[1]);
+    if (Number.isFinite(n)) {
+      return n;
+    }
+  }
+
+  return undefined;
+}
+
+function formatClp(amount: number): string {
+  return `$${amount.toLocaleString("es-CL")}`;
+}
+
 export function classifyIntent(text: string): { intent: LeadIntent; score: number } {
   const normalized = text.trim();
   if (normalized.length < 8) {
@@ -56,14 +81,25 @@ export function classifyIntent(text: string): { intent: LeadIntent; score: numbe
 }
 
 export async function qualifyLead(lead: IncomingLead): Promise<LeadQualification> {
-  const { intent, score } = classifyIntent(lead.text);
+  const combined = [...(lead.history ?? []), lead.text].join("\n");
+  const { intent, score } = classifyIntent(combined);
+  const budgetClp = extractBudgetClp(combined);
+  const qualified = intent !== "unknown" && budgetClp !== undefined;
+  const finalScore = qualified ? Math.max(score, 85) : score;
+
   const summary =
     intent === "unknown"
       ? `Lead ${lead.from} aún sin categoría: "${lead.text.slice(0, 80)}"`
       : `Lead ${lead.from} interesado en ${intent === "web" ? "sitio web" : intent}: "${lead.text.slice(0, 80)}"`;
 
-  const reply =
-    intent === "unknown" ? greet(lead.name, UNKNOWN_REPLY) : greet(lead.name, REPLIES[intent]);
+  let body: string;
+  if (intent === "unknown") {
+    body = UNKNOWN_REPLY;
+  } else if (qualified && budgetClp !== undefined) {
+    body = `Anoté un presupuesto de ${formatClp(budgetClp)}. Un ejecutivo de Area3 te contacta para cerrar alcance y plazo.`;
+  } else {
+    body = REPLIES[intent];
+  }
 
-  return { intent, score, reply, summary };
+  return { intent, score: finalScore, reply: greet(lead.name, body), summary, budgetClp };
 }
